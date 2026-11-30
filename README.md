@@ -5,6 +5,98 @@ Impacto das Horas de Estudo no Desempenho Acadêmico
 
 # 📊 Machine Learn para Previsão de Notas
 ---
+
+# Exploratory Data Analysis and Predictive Modeling: Impact of Study Hours on Academic Performance
+
+## 1. Project Overview
+This project investigates the statistical relationship between time dedicated to studying (`horas_estudo`) and academic performance (`nota_avaliacao`) across an audited dataset of **100 students**. The objective is to quantify the marginal return of each study hour, diagnose statistical assumptions (residual normality, linearity, and the impact of outliers), and compare different regression approaches under rigorous out-of-sample validation (*train/test split*).
+
+---
+
+## 2. Data Engineering and Cleaning Pipeline
+1. **Ingestion and Typing:** Direct CSV file loading with native handling of field delimiters (`;`) and decimal separators (`,`).
+2. **Deduplication and Auditing:** Removal of duplicate records, consolidating **100 unique observations** with no missing values (*nulls*).
+3. **Data Leakage Prevention:** Stratified split into **70% training** and **30% testing** (`random_state=42`), ensuring all generalization metrics were evaluated exclusively on unseen data.
+4. **Post-Processing (*Clipping*):** Application of lower and upper bounds (`[0, 100]`) to predictions to respect the valid domain of the grading scale.
+
+---
+
+## 3. Exploratory Data Analysis and Descriptive Statistics
+
+The distribution of variables in the cleaned sample shows symmetric behavior around the mean, with wide dispersion in exam scores:
+
+| Statistic | Study Hours (`horas_estudo`) | Exam Score (`nota_avaliacao`) |
+| :--- | :---: | :---: |
+| **Count ($N$)** | 100 | 100 |
+| **Mean** | 20.77 h | 64.22 pts |
+| **Standard Deviation** | 10.73 h | 22.00 pts |
+| **Minimum** | 0.38 h | 10.30 pts |
+| **1st Quartile (25%)** | 13.29 h | 47.51 pts |
+| **Median (50%)** | 19.82 h | 62.38 pts |
+| **3rd Quartile (75%)** | 29.77 h | 84.54 pts |
+| **Maximum** | 39.16 h | 100.00 pts |
+
+### Key EDA Insights
+* **Linear Correlation ($r = 0.6598$):** There is a moderate-to-strong positive correlation between study hours and final exam score.
+* **Boundary Behavior and Outliers:** Visual inspection of the scatter plot reveals high vertical variance in the intermediate range (15h to 30h) and the presence of notable outliers (e.g., students with >30h of study scoring ~30 points, and students with <8h achieving >90 points).
+
+---
+
+## 4. Statistical Inference (OLS Model)
+Using the `statsmodels` library with the explicit inclusion of an intercept (`const`), the following structural equation was obtained for the full dataset:
+
+$$\text{Predicted Score} = 36.14 + (1.35 \times \text{Study Hours})$$
+
+* **Statistical Significance:** Both the intercept ($t = 9.94; p < 0.001$) and the slope coefficient ($t = 8.69; p < 0.001$) are statistically significant.
+* **Practical Interpretation:** Starting from a baseline of **36.14 points**, each **1 additional hour of study** increases the expected score by **1.35 points**.
+* **Residual Diagnostics:** The **Jarque-Bera test ($p = 0.331$)** fails to reject the null hypothesis of residual normality, confirming the suitability of the linear model for mean inference.
+
+---
+
+## 5. Model Benchmark (Test Set Evaluation)
+To evaluate generalization capability and handle the outliers identified during exploratory analysis, three algorithms were trained and compared on the test set (30%):
+
+| Model | $R^2$ (Test) | MAE (Mean Absolute Error) | RMSE (Root Mean Squared Error) |
+| :--- | :---: | :---: | :---: |
+| **Robust Regression (Huber)** | **0.4729** | **12.80 pts** | **16.33 pts** |
+| **Polynomial Regression (Degree 3)** | 0.4688 | 12.83 pts | 16.39 pts |
+| **Simple Linear Regression (OLS)** | 0.4680 | 13.45 pts | 16.41 pts |
+
+### Comparative Analysis
+* **Technical Winner (`HuberRegressor`):** Achieved the best performance across all out-of-sample metrics, reducing MAE by **0.65 points** compared to traditional linear regression by penalizing extreme deviations (*outliers*) less heavily.
+* **Non-Linear Curvature (`Polynomial Degree 3`):** More accurately captured diminishing marginal gains near the 100-point ceiling and the sharp drop below 2 hours of study, tying technically with the Huber model.
+
+---
+
+## 6. Practical Simulations (Fitted Linear Model)
+* **Projection for 25.00 study hours:** Predicted score of **69.95 points**.
+* **Validation on a Real Case (18.06 hours):** For a student in the dataset with an actual score of **62.32 points**, the model estimated **60.56 points** (a residual deviation of only **-1.76 points**).
+
+---
+
+## 7. Limitations and Next Steps
+1. **Unexplained Variance (56.5%):** Although `horas_estudo` is highly significant, it explains **43.5%** of the total score variability in the full sample. The remaining **56.5%** stems from latent factors not captured in the dataset (study quality, prior knowledge, class attendance, and rest).
+2. **Project Evolution:** For production applications (such as early warning systems for dropout or underperformance), it is recommended to enrich the dataset with behavioral variables and apply tree-based models (*Random Forest* or *Gradient Boosting*).
+
+---
+
+## 8. Technologies Used
+* **Language:** Python 3.14
+* **Data Manipulation & Statistics:** `pandas`, `numpy`, `statsmodels`
+* **Machine Learning:** `scikit-learn`
+* **Data Visualization:** `matplotlib`, `seaborn`, `plotly`
+
+---
+## 📎 Import Links
+- 🔗 **Portfólio:** https://andrey-silva-data.github.io/portfolio-oficial-andrey/
+- 🔗 **LinkedIn:** https://www.linkedin.com/in/techprofessional-AndreySilva/ 
+- 🔗 **GitHub:** https://github.com/Andrey-Silva-Data
+---
+
+## 📜 Licence
+© 2026 Andrey Silva - Todos os direitos reservados.
+
+## Portuguese Version
 ## Visão Geral do Projeto
 
 Este projeto investiga a relação estatística entre o tempo dedicado aos estudos (`horas_estudo`) e o desempenho obtido (`nota_avaliacao`) em uma base auditada de **100 estudantes**. O objetivo é quantificar o retorno marginal de cada hora estudada, diagnosticar premissas estatísticas (normalidade de resíduos, linearidade e impacto de *outliers*) e comparar diferentes abordagens de regressão sob rigorosa validação fora da amostra (*train/test split*).
